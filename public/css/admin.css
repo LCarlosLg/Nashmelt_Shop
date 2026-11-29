@@ -140,3 +140,8 @@
   .ab{padding:14px 10px calc(40px + env(safe-area-inset-bottom,0px))}
   .backb{font-size:13px;padding:11px 14px}}
 @media(max-width:380px){.lbox{padding:20px 18px}}
+/* Fotos adicionales del producto */
+.gx{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.gi{position:relative}
+.gi img{width:80px;border-radius:12px;display:block}
+.gdel{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#c0392b;color:#fff;line-height:1}
