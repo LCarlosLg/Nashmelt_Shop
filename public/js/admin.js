@@ -5,6 +5,7 @@ import { saveProducts, uploadImage, fetchCustomers } from "./api.js";
 import { admOut } from "./auth.js";
 
 const mark = () => { state.dirty = true; };
+const MAX_EXTRA = 4;   // fotos adicionales por producto (además de la principal)
 
 // Iconos de línea (SVG) del panel
 const IC = {
@@ -105,7 +106,8 @@ async function loadCustomers() {
 
 function formH() {
   const AE = state.AE;
-  const f = AE.f || (AE.f = { name: "", cat: CATS[0], color: COLORS[0][0], price: "", old: "", desc: "", img: "", active: true, sizes: ["S", "M", "L"], stock: {} });
+  const f = AE.f || (AE.f = { name: "", cat: CATS[0], color: COLORS[0][0], price: "", old: "", desc: "", img: "", imgs: [], active: true, sizes: ["S", "M", "L"], stock: {} });
+  if (!f.imgs) f.imgs = [];
   return '<div class="fm"><label>Nombre del producto<input id="fn" value="' + esc(f.name) + '"></label>' +
     '<div class="r2"><label>Categoría<select id="fcat">' + CATS.map((c) => "<option" + (c === f.cat ? " selected" : "") + ">" + c + "</option>").join("") +
     '</select></label><label>Color<select id="fcol">' + COLORS.map((c) => "<option" + (c[0] === f.color ? " selected" : "") + ">" + c[0] + "</option>").join("") + "</select></label></div>" +
@@ -117,6 +119,10 @@ function formH() {
     '<div><b>Imagen</b><div class="up">' + (f.img ? '<img alt="" src="' + esc(f.img) + '">' : "") +
     '<input type="file" accept="image/*" id="ffile"><input id="furl" placeholder="o escribe la ruta/URL (ej. /img/foto.jpg)" value="' + esc((f.img || "").indexOf("data:") === 0 ? "" : f.img || "") + '">' +
     (f.img ? '<button class="reset" id="fimg0" type="button">Quitar imagen</button>' : "") + "</div></div>" +
+    '<div><b>Fotos adicionales</b> <small>(' + f.imgs.length + " de " + MAX_EXTRA + ')</small><div class="gx">' +
+    f.imgs.map((u, i) => '<div class="gi"><img alt="" src="' + esc(u) + '"><button type="button" class="gdel" data-rmi="' + i +
+      '" aria-label="Quitar foto ' + (i + 1) + '">×</button></div>').join("") + "</div>" +
+    (f.imgs.length < MAX_EXTRA ? '<input type="file" accept="image/*" id="ffiles" multiple>' : "") + "</div>" +
     '<label class="ck"><input type="checkbox" id="fact"' + (f.active !== false ? " checked" : "") + "> Visible en el catálogo</label>" +
     '<button class="wa" id="fsave">' + (f.id ? "Guardar cambios" : "Agregar producto") + "</button>" +
     (f.id ? "" : '<button class="reset" id="fmore">Guardar y agregar otra</button>') +
@@ -168,7 +174,7 @@ function saveF(more) {
   if (!f.sizes.length) { e.textContent = "Selecciona al menos una talla."; return; }
   const hex = COLORS.filter((c) => c[0] === f.color)[0][1];
   const rec = {
-    id: f.id || nid(), name: f.name, cat: f.cat, color: f.color, hex, price: pr, old: o, desc: f.desc, img: f.img || "",
+    id: f.id || nid(), name: f.name, cat: f.cat, color: f.color, hex, price: pr, old: o, desc: f.desc, img: f.img || "", imgs: f.imgs || [],
     active: f.active, sizes: f.sizes, stock: f.stock, rate: f.rate || "4.8", sold: f.sold || 0, added: f.id ? f.added : Date.now(),
   };
   if (!rec.img) rec.img = art(rec.cat, rec.hex, rec.id);
@@ -202,6 +208,7 @@ export function initAdmin() {
     }
     else if (t.id === "addn") { AE.f = null; AE.tab = "new"; admR(); }
     else if (t.id === "fimg0") { readF(); AE.f.img = ""; admR(); }
+    else if (d.rmi !== undefined) { readF(); AE.f.imgs.splice(+d.rmi, 1); admR(); }
     else if (t.id === "fsave") saveF();
     else if (t.id === "fmore") saveF(true);
     else if (t.id === "fcan") { AE.f = null; AE.tab = "inv"; admR(); }
@@ -225,6 +232,16 @@ export function initAdmin() {
       toast("Subiendo imagen…");
       try { q.img = await imgFrom(t.files[0]); mark(); admR(); toast("Imagen actualizada, publicando…"); pub(); }
       catch (x) { toast("No se pudo subir esa imagen. Prueba con JPG o PNG"); }
+    } else if (t.id === "ffiles" && t.files.length) {
+      readF();
+      const room = MAX_EXTRA - AE.f.imgs.length, files = Array.from(t.files).slice(0, room);
+      $("ferr").textContent = "Subiendo " + files.length + " foto(s)…";
+      let bad = false;
+      try { for (const file of files) AE.f.imgs.push(await imgFrom(file)); }
+      catch (x) { bad = true; }
+      admR();
+      if (t.files.length > room) toast("Máximo " + MAX_EXTRA + " fotos adicionales");
+      if (bad) $("ferr").textContent = "No se pudo subir alguna imagen. Prueba con JPG o PNG.";
     } else if (t.id === "furl") {
       const u = t.value.trim();
       if (!u) return;
