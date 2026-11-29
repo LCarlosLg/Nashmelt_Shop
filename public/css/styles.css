@@ -218,6 +218,16 @@ footer{margin-top:28px;padding:40px 16px calc(28px + env(safe-area-inset-bottom,
 .zh{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(35,31,32,.72);color:#fff;font-size:12px;font-weight:500;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .zh svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 
+/* Galería del modal (varias fotos) */
+.mgal{display:grid;align-content:start;background:var(--lilac)}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(35,31,32,.6);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center}
+.gp{left:10px}.gn{right:10px}
+.gcount{position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:999px;background:rgba(35,31,32,.72);color:#fff;font-size:12px;pointer-events:none}
+.thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto;background:var(--surface)}
+.th{flex:0 0 auto;width:60px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;opacity:.65;background:var(--lilac)}
+.th.on{border-color:var(--brand);opacity:1}
+.modal .thumbs img{width:100%;aspect-ratio:3/4;max-height:none;object-fit:cover;display:block}
+
 /* Visor de foto completa */
 .zoom{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:16px;background:rgba(20,15,18,.92);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:zoom-out}
 .zoom img{display:block;max-width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);object-fit:contain;border-radius:12px;touch-action:pinch-zoom}
