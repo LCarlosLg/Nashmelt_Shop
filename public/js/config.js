@@ -2,7 +2,7 @@
 // Número de WhatsApp: código de país + número, sin "+" ni espacios.
 export const CFG = { phone: "526221272401", cur: "$", page: 12 };
 
-export const CATS = ["Vestidos", "Blusas", "Pantalones", "Conjutnos", "Abrigos", "Accesorios", "Juguetes", "Perfumes", "Cosméticos"];
+export const CATS = ["Vestidos", "Blusas", "Pantalones", "Conjuntos", "Abrigos", "Accesorios", "Juguetes", "Perfumes", "Cosméticos"];
 export const COLORS = [
   ["Rosa", "#f4a6c0"], ["Negro", "#2b2b2e"], ["Beige", "#d9c3a5"],["Café", "#8b4513"] ,["Azul", "#7aa5d8"],
   ["Verde", "#8cc3a0"], ["Rojo", "#d9534f"], ["Lila", "#b9a2e0"], ["Blanco", "#ffffff"], ["Rosa pastel", "#f8c6d9"], ["Gris perla", "#c0c0c0"],
