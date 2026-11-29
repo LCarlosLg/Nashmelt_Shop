@@ -7,7 +7,7 @@ export const state = {
   S: null,          // filtros activos
   cart: [], fav: [],
   // modal de producto
-  cur: null, selS: "", qty: 1,
+  cur: null, selS: "", qty: 1, gi: 0,
   // sesión: { id, role: "customer" | "admin", name, email, phone } o null (la valida el servidor con la cookie)
   USER: null,
   // panel admin
@@ -26,6 +26,8 @@ export function defaultFilters() {
 export const isNew = (p) => !!p.added && Date.now() - p.added < 7 * 864e5;
 export const units = (p) => p.sizes.reduce((a, s) => a + (+p.stock[s] || 0), 0);
 export const pid = (id) => state.P.filter((p) => p.id === id)[0];
+// Todas las fotos del producto: la principal + las adicionales
+export const gallery = (p) => [p.img].concat(Array.isArray(p.imgs) ? p.imgs : []).filter(Boolean);
 export const nid = () => state.P.reduce((m, p) => Math.max(m, p.id), 0) + 1;
 
 // Carga los productos en el estado y calcula el rango de precios del filtro
