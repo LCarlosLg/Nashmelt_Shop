@@ -8,7 +8,7 @@ function readAll() {
   return fs.existsSync(PRODUCTS_FILE) ? JSON.parse(fs.readFileSync(PRODUCTS_FILE, "utf8")) : [];
 }
 
-const MAX_EXTRA_IMGS = 5;   // fotos adicionales por producto (además de la principal)
+const MAX_EXTRA_IMGS = 4;   // fotos adicionales por producto (además de la principal)
 
 function validate(list) {
   if (!Array.isArray(list)) throw fail(400, "Se esperaba una lista de productos");
