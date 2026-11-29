@@ -1,4 +1,4 @@
-import { state, defaultFilters, isNew, units, pid } from "./state.js";
+import { state, defaultFilters, isNew, units, pid, gallery } from "./state.js";
 import { CFG, CATS, COLORS, SIZES } from "./config.js";
 import { $, esc, money, toast, panel, closeAll } from "./utils.js";
 import { save, badges, drawCart } from "./cart.js";
@@ -112,7 +112,7 @@ export function initCatalog() {
 function openModal(id) {
   state.cur = pid(id);
   state.selS = state.cur.sizes.filter((s) => state.cur.stock[s] > 0)[0] || "";
-  state.qty = 1;
+  state.qty = 1; state.gi = 0;
   drawModal();
   $("modal").classList.add("show");
   $("ov").classList.add("show");
@@ -120,8 +120,17 @@ function openModal(id) {
 
 function drawModal() {
   const p = state.cur, { selS, qty } = state;
+  const g = gallery(p), gi = Math.min(state.gi, g.length - 1), multi = g.length > 1;
   $("modal").innerHTML =
-    '<div class="mimg" data-zoom role="button" tabindex="0" aria-label="Ver la foto completa"><img alt="' + esc(p.name) + '" src="' + p.img + '"><span class="zh">' + ZOOM_IC + 'Ver completa</span></div><div class="mb"><button style="justify-self:end;font-size:22px" id="mx" aria-label="Cerrar">×</button><h2>' +
+    '<div class="mgal"><div class="mimg" data-zoom role="button" tabindex="0" aria-label="Ver la foto completa"><img alt="' + esc(p.name) +
+    '" src="' + esc(g[gi]) + '">' +
+    (multi ? '<button type="button" class="gnav gp" data-gnav="-1" aria-label="Foto anterior">‹</button>' +
+             '<button type="button" class="gnav gn" data-gnav="1" aria-label="Foto siguiente">›</button>' +
+             '<span class="gcount">' + (gi + 1) + " / " + g.length + "</span>" : "") +
+    '<span class="zh">' + ZOOM_IC + 'Ver completa</span></div>' +
+    (multi ? '<div class="thumbs">' + g.map((u, i) => '<button type="button" class="th' + (i === gi ? " on" : "") + '" data-gi="' + i +
+      '" aria-label="Ver foto ' + (i + 1) + '"><img alt="" src="' + esc(u) + '"></button>').join("") + "</div>" : "") +
+    '</div><div class="mb"><button style="justify-self:end;font-size:22px" id="mx" aria-label="Cerrar">×</button><h2>' +
     esc(p.name) + '</h2><div class="pr"><b style="font-size:22px">' + money(p.price) + "</b>" + (p.old ? "<s>" + money(p.old) + "</s>" : "") +
     '</div><div class="rt">Color: ' + p.color + "</div>" + (p.desc ? "<div>" + esc(p.desc) + "</div>" : "") +
     '<div><h3 style="margin:0 0 6px;font-size:14px">Talla</h3><div class="opts">' +
@@ -135,13 +144,13 @@ function drawModal() {
 const ZOOM_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>';
 
 // Muestra la foto del producto completa, sin recortes. Se cierra con un toque, con la X o con Esc.
-function openZoom(p) {
+function openZoom(p, src) {
   const prev = document.activeElement, z = document.createElement("div");
   z.className = "zoom";
   z.setAttribute("role", "dialog");
   z.setAttribute("aria-modal", "true");
   z.setAttribute("aria-label", "Foto ampliada de " + p.name);
-  z.innerHTML = '<button class="zx" type="button" aria-label="Cerrar foto">×</button><img alt="' + esc(p.name) + '" src="' + p.img + '">';
+  z.innerHTML = '<button class="zx" type="button" aria-label="Cerrar foto">×</button><img alt="' + esc(p.name) + '" src="' + esc(src || p.img) + '">';
   const done = () => {
     document.removeEventListener("keydown", onKey, true);
     z.remove();
@@ -156,11 +165,15 @@ function openZoom(p) {
 
 function initModal() {
   $("modal").onkeydown = (e) => {   // teclado: Enter o espacio sobre la foto
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-zoom]")) { e.preventDefault(); openZoom(state.cur); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-zoom]")) { e.preventDefault(); openZoom(state.cur, gallery(state.cur)[state.gi]); }
   };
   $("modal").onclick = (e) => {
     const t = e.target, p = state.cur;
-    if (t.closest && t.closest("[data-zoom]")) { openZoom(p); return; }
+    const nav = t.closest && t.closest("[data-gnav]");
+    if (nav) { const n = gallery(p).length; state.gi = (state.gi + +nav.dataset.gnav + n) % n; drawModal(); return; }
+    const th = t.closest && t.closest("[data-gi]");
+    if (th) { state.gi = +th.dataset.gi; drawModal(); return; }
+    if (t.closest && t.closest("[data-zoom]")) { openZoom(p, gallery(p)[state.gi]); return; }
     if (t.id === "mx") closeAll();
     if (t.dataset.ms) { state.selS = t.dataset.ms; drawModal(); }
     if (t.dataset.mq) {
