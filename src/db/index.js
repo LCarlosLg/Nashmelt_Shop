@@ -51,16 +51,22 @@ CREATE TABLE IF NOT EXISTS activity (         -- historial: register, login, log
 CREATE INDEX IF NOT EXISTS idx_activity_user ON activity(user_id, created_at);
 `);
 
+// Migración: foto de perfil de Google (las bases anteriores no tienen esta columna)
+if (!db.prepare("PRAGMA table_info(users)").all().some((c) => c.name === "picture")) {
+  db.exec("ALTER TABLE users ADD COLUMN picture TEXT NOT NULL DEFAULT ''");
+}
+
 // Consultas preparadas
 const q = {
   userByLogin: db.prepare("SELECT * FROM users WHERE login = ? AND role = ?"),
   insertUser: db.prepare("INSERT INTO users (role, login, name, email, phone, password_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"),
+  setPicture: db.prepare("UPDATE users SET picture = ? WHERE id = ?"),
   touchLogin: db.prepare("UPDATE users SET last_login_at = ?, last_seen_at = ? WHERE id = ?"),
   touchSeen: db.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?"),
   adminExists: db.prepare("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1"),
 
   insertSession: db.prepare("INSERT INTO sessions (id, user_id, created_at, last_seen_at, expires_at, ip, user_agent) VALUES (?, ?, ?, ?, ?, ?, ?)"),
-  sessionWithUser: db.prepare(`SELECT s.id AS sid, s.last_seen_at AS s_seen, s.expires_at, u.id, u.role, u.name, u.email, u.phone, u.last_seen_at AS u_seen
+  sessionWithUser: db.prepare(`SELECT s.id AS sid, s.last_seen_at AS s_seen, s.expires_at, u.id, u.role, u.name, u.email, u.phone, u.picture, u.last_seen_at AS u_seen
                                FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`),
   renewSession: db.prepare("UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE id = ?"),
   seenSession: db.prepare("UPDATE sessions SET last_seen_at = ? WHERE id = ?"),

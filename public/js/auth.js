@@ -13,14 +13,32 @@ export function setSessionHook(fn) { onSession = fn; }
 export const isAdminRoute = () => location.hash === "#admin";
 const isAdmin = () => !!state.USER && state.USER.role === "admin";
 
+// "Luis Carlos López García" → "Luis López" (nombre + primer apellido)
+function shortName(full) {
+  const w = String(full || "").trim().split(/\s+/).filter(Boolean);
+  if (w.length >= 4) return w[0] + " " + w[2];
+  return w.slice(0, 2).join(" ");
+}
+
+// Foto de perfil de Google; si no hay (o no carga) se muestra la inicial del nombre
+function showProfile(U) {
+  const img = $("uimg"), short = shortName(U.name);
+  $("uname").textContent = short;
+  $("uini").textContent = (short[0] || "?");
+  $("uav").title = U.name;
+  img.onerror = () => { img.hidden = true; };
+  if (U.picture) { img.hidden = false; if (img.getAttribute("src") !== U.picture) img.src = U.picture; }
+  else { img.hidden = true; img.removeAttribute("src"); }
+}
+
 // Muestra u oculta login, botón "Salir" y "Regresar al panel" según la sesión
 export function ui() {
   const U = state.USER, adm = isAdmin();
   $("login").hidden = !!U || isAdminRoute();
   $("out").hidden = !U || adm;
   $("back").hidden = !(adm && !isAdminRoute());
-  $("uname").hidden = !U || adm;
-  $("uname").textContent = U && !adm ? U.name.split(" ")[0] : "";
+  $("uacc").hidden = !U || adm;
+  if (U && !adm) showProfile(U);
 }
 
 // Envía un formulario: bloquea el botón, muestra el error del servidor y, si sale bien, recarga la sesión

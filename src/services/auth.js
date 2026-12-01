@@ -69,7 +69,7 @@ function clientIp(req) {
 const isSecure = (req) => !!req.socket.encrypted || (cfg.TRUST_PROXY && req.headers["x-forwarded-proto"] === "https");
 
 /* ---------- Sesiones (cookie nm_sid → fila en la tabla sessions) ---------- */
-const publicUser = (u) => ({ id: u.id, role: u.role, name: u.name, email: u.email, phone: u.phone });
+const publicUser = (u) => ({ id: u.id, role: u.role, name: u.name, email: u.email, phone: u.phone, picture: u.picture || "" });
 
 function createSession(req, res, user) {
   const old = parseCookies(req)[cfg.COOKIE_NAME];
@@ -260,6 +260,10 @@ async function googleCallback(req, res) {
       user = { id, role: "customer", name, email, phone: "" };
       isNew = true;
     }
+    // Foto de perfil: solo se acepta si viene de googleusercontent.com (así no se guarda cualquier dirección)
+    const pic = typeof c.picture === "string" && /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(c.picture) ? c.picture.slice(0, 500) : "";
+    q.setPicture.run(pic, user.id);
+    user.picture = pic;
     q.touchLogin.run(now, now, user.id);
     createSession(req, res, user);
     // createSession fijó la cookie de sesión; aquí se agrega el borrado de la cookie temporal "state"
