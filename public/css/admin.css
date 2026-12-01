@@ -115,6 +115,7 @@
 @media (prefers-reduced-motion:reduce){:is(#login,#agate) *{transition:none!important}}
 
 /* Contraseña con ojo para verla u ocultarla */
+:is(#login,#agate) .tabs{overflow:visible}
 :is(#login,#agate) .pw{position:relative}
 :is(#login,#agate) .pw input:not([type=checkbox]){padding-right:52px}
 :is(#login,#agate) .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer}
