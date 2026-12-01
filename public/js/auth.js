@@ -2,7 +2,7 @@
 // aquí solo se envían los formularios y se muestran los errores. La sesión vive en una cookie HttpOnly.
 import { state } from "./state.js";
 import { AD_IDLE } from "./config.js";
-import { $, toast, closeAll } from "./utils.js";
+import { $, toast, closeAll, confirmSession } from "./utils.js";
 import { login, adminLogin, register, logout as apiLogout, fetchMe, fetchProviders } from "./api.js";
 import { flush } from "./cart.js";
 
@@ -19,7 +19,8 @@ export function ui() {
   $("login").hidden = !!U || isAdminRoute();
   $("out").hidden = !U || adm;
   $("back").hidden = !(adm && !isAdminRoute());
-  $("out").textContent = U && !adm ? "Salir (" + U.name.split(" ")[0] + ")" : "";
+  $("uname").hidden = !U || adm;
+  $("uname").textContent = U && !adm ? U.name.split(" ")[0] : "";
 }
 
 // Envía un formulario: bloquea el botón, muestra el error del servidor y, si sale bien, recarga la sesión
@@ -118,7 +119,11 @@ export function initAuth() {
   $("rgo").onclick = signup;
   $("ago").onclick = admIn;
   $("back").onclick = () => { location.hash = "#admin"; };
-  $("out").onclick = async () => { closeAll(); await logout(); };
+  $("out").onclick = async () => {
+    if (!(await confirmSession("¿Seguro que quieres salir de la sesión?"))) return;
+    closeAll();
+    await logout();
+  };
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Enter") return;
     const i = e.target.id;

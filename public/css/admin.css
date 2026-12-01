@@ -114,8 +114,9 @@
 :is(#login,#agate) :is(button,a):focus-visible{outline:3px solid var(--brand); outline-offset:2px}
 @media (prefers-reduced-motion:reduce){:is(#login,#agate) *{transition:none!important}}
 
+:is(#login,#agate) .tabs{overflow:visible}   /* evita la barra de desplazamiento que salía junto a las pestañas */
+
 /* Contraseña con ojo para verla u ocultarla */
-:is(#login,#agate) .tabs{overflow:visible}
 :is(#login,#agate) .pw{position:relative}
 :is(#login,#agate) .pw input:not([type=checkbox]){padding-right:52px}
 :is(#login,#agate) .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer}
@@ -210,6 +211,8 @@
 .cno:hover{background:var(--soft)}
 .cyes{background:var(--danger);color:var(--on-danger)}
 .cyes:hover{filter:brightness(.92)}
+.cdlg.sess .cico{background:color-mix(in srgb,var(--brand) 16%,var(--surface));color:var(--brand)}
+.cdlg.sess .cyes{background:var(--brand);color:var(--on-brand)}
 @media (prefers-reduced-motion:no-preference){
   .cdlg{animation:cfade .15s ease-out}
   .cbox{animation:cpop .2s ease-out}

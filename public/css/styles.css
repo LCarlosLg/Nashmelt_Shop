@@ -84,6 +84,9 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:co
 #out,#aout{display:inline-flex;align-items:center;gap:8px}
 #out::after,#aout::after{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='m16 17 5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='m16 17 5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E") center/contain no-repeat}
 #out:hover,#aout:hover{color:var(--brand)}
+/* Cabecera de la tienda: nombre de la clienta junto al corazón y botón de cerrar sesión (solo icono) a la derecha de la bolsa */
+.uname{max-width:150px;margin-right:4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#out.ib{display:grid;place-items:center;gap:0;padding:0}
 
 /* Categorías (scroll horizontal) */
 .chips{max-width:1300px;margin:auto;display:flex;gap:8px;overflow-x:auto;padding:20px 14px 0;scrollbar-width:none}
@@ -251,7 +254,7 @@ footer{margin-top:28px;padding:40px 16px calc(28px + env(safe-area-inset-bottom,
   .filters{position:sticky!important;transform:none!important;inset:auto!important;top:88px!important;height:fit-content;width:auto!important;background:transparent;padding:0 20px 0 0;border-right:1px solid var(--line);z-index:1!important}
   .fclose{display:none}}
 @media(min-width:1300px){.grid{grid-template-columns:repeat(5,1fr)}}
-@media(min-width:1600px){.bar,.chips,main{max-width:1500px}.grid{grid-template-columns:repeat(6,1fr)}}
+@media(min-width:1600px){.bar,.chips,main{max-width:1500px}.bar{max-width:1700px}.grid{grid-template-columns:repeat(6,1fr)}}
 
 @media(min-width:640px){.modal{grid-template-columns:1fr 1fr}}
 @media(pointer:coarse){.add,.fav{width:40px;height:40px}}
