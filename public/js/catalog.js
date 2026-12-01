@@ -34,13 +34,17 @@ function list() {
   ).sort(SORTS[S.sort]);
 }
 
+// Color del producto para el circulito de la tarjeta (usa p.hex; si falta, lo busca por nombre en COLORS)
+const hexOf = (p) => /^#[0-9a-f]{3,8}$/i.test(p.hex || "") ? p.hex : ((COLORS.find((c) => c[0] === p.color) || [])[1] || "");
+
 function cardHTML(p) {
   const isFav = state.fav.indexOf(p.id) > -1, u = units(p);
   return '<article class="card' + (u ? "" : " so") + '" data-id="' + p.id + '"><div class="pic" data-open="' + p.id +
     '"><img loading="lazy" alt="' + esc(p.name) + '" src="' + p.img + '">' + (isNew(p) ? '<span class="tag nw">NUEVO</span>' : "") +
     (p.old ? '<span class="tag">-' + Math.round((1 - p.price / p.old) * 100) + "%</span>" : "") +
     '<button class="fav' + (isFav ? " on" : "") + '" data-fav="' + p.id + '" aria-label="Favorito">' + (isFav ? "♥" : "♡") +
-    '</button></div><div class="info"><div class="nm">' + esc(p.name) + '</div>' +
+    '</button></div><div class="info"><div class="nmr"><div class="nm">' + esc(p.name) + '</div>' +
+    (hexOf(p) ? '<span class="cdot" role="img" style="background:' + hexOf(p) + '" title="' + esc(p.color) + '" aria-label="Color: ' + esc(p.color) + '"></span>' : "") + '</div>' +
     (u > 0 && u <= 3 ? '<div class="rt">¡Últimas ' + u + "!</div>" : "") + '<div class="pr"><b>' + money(p.price) + "</b>" +
     (p.old ? "<s>" + money(p.old) + "</s>" : "") + '<button class="add" data-open="' + p.id + '" aria-label="Agregar">+</button></div></div></article>';
 }
