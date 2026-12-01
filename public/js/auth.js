@@ -2,7 +2,7 @@
 // aquí solo se envían los formularios y se muestran los errores. La sesión vive en una cookie HttpOnly.
 import { state } from "./state.js";
 import { AD_IDLE } from "./config.js";
-import { $, toast, closeAll, confirmSession } from "./utils.js";
+import { $, toast, closeAll, confirmSession, shortName } from "./utils.js";
 import { login, adminLogin, register, logout as apiLogout, fetchMe, fetchProviders } from "./api.js";
 import { flush } from "./cart.js";
 
@@ -12,13 +12,6 @@ export function setSessionHook(fn) { onSession = fn; }
 
 export const isAdminRoute = () => location.hash === "#admin";
 const isAdmin = () => !!state.USER && state.USER.role === "admin";
-
-// "Luis Carlos López García" → "Luis López" (nombre + primer apellido)
-function shortName(full) {
-  const w = String(full || "").trim().split(/\s+/).filter(Boolean);
-  if (w.length >= 4) return w[0] + " " + w[2];
-  return w.slice(0, 2).join(" ");
-}
 
 // Foto de perfil de Google; si no hay (o no carga) se muestra la inicial del nombre
 function showProfile(U) {

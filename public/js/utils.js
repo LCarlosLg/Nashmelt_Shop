@@ -36,6 +36,13 @@ export function initOverlay() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
 }
 
+// "Luis Carlos López García" → "Luis López" (nombre + primer apellido)
+export function shortName(full) {
+  const w = String(full || "").trim().split(/\s+/).filter(Boolean);
+  if (w.length >= 4) return w[0] + " " + w[2];
+  return w.slice(0, 2).join(" ");
+}
+
 // Ventana de confirmación con "Cancelar" / "Aceptar". Devuelve una promesa: true si la clienta acepta.
 // Reutiliza los estilos de la ventana de eliminar (.cdlg / .cbox) con los colores de la marca (.sess).
 export function confirmSession(title) {

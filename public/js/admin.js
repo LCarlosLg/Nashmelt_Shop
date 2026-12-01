@@ -1,6 +1,6 @@
 import { state, art, units, pid, nid } from "./state.js";
 import { CATS, COLORS, SIZES } from "./config.js";
-import { $, esc, money, toast } from "./utils.js";
+import { $, esc, money, toast, confirmSession, shortName } from "./utils.js";
 import { saveProducts, uploadImage, fetchCustomers } from "./api.js";
 import { admOut } from "./auth.js";
 
@@ -135,7 +135,7 @@ export function admR() {
   P.forEach((p) => { const t = units(p); u += t; val += t * p.price; if (!t) out++; else if (t <= 5) low++; });
   $("admin").innerHTML =
     '<div class="ah"><b>Panel de administración</b><span style="display:flex;gap:8px"><button class="chip' + (dirty ? " on" : "") + '" id="apub">' +
-    (dirty ? "Publicar cambios" : "Sin cambios") + '</button><button class="chip" id="acl">Ver tienda</button><button class="chip" id="aout">Salir</button></span></div><div class="ab">' +
+    (dirty ? "Publicar cambios" : "Sin cambios") + '</button><button class="chip" id="acl">Ver tienda</button><button class="ib" id="aout" aria-label="Cerrar sesión" title="Cerrar sesión"></button><span class="uacc"><span class="uname">' + esc(shortName(state.USER && state.USER.name) || "Administrador") + '</span><span class="avatar" aria-hidden="true"><b>' + esc((shortName(state.USER && state.USER.name) || "A")[0]) + '</b></span></span></span></div><div class="ab">' +
     '<div class="kp"><div><b>' + P.length + "</b>Productos</div><div><b>" + u + "</b>Unidades</div><div><b>" + low + "</b>Stock bajo (≤5)</div><div><b>" + out +
     "</b>Agotados</div><div><b>" + money(val) + "</b>Valor del inventario</div></div>" +
     '<div class="tabs"><button class="chip' + (AE.tab === "inv" ? " on" : "") + '" data-at="inv">Inventario</button><button class="chip' + (AE.tab === "new" ? " on" : "") +
@@ -192,7 +192,11 @@ export function initAdmin() {
   adm.onclick = (e) => {
     const t = e.target, d = t.dataset || {}, AE = state.AE;
     if (t.id === "acl") location.hash = "";
-    else if (t.id === "aout") admOut();
+    else if (t.id === "aout") {
+      // Con cambios sin publicar admOut() avisa; si no, primero se pide confirmación
+      if (state.dirty) admOut();
+      else confirmSession("¿Seguro que quieres salir de la sesión?").then((ok) => { if (ok) admOut(); });
+    }
     else if (t.id === "apub") { if (state.dirty) pub(); }
     else if (d.at) { if (AE.tab === "new") readF(); AE.tab = d.at; admR(); if (d.at === "cus") loadCustomers(); }
     else if (d.ed) { AE.f = JSON.parse(JSON.stringify(pid(+d.ed))); AE.tab = "new"; admR(); }

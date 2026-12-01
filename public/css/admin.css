@@ -135,6 +135,8 @@
 /* Barra superior con el logo a la izquierda (como fondo) */
 .ah{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 20px 10px 72px;min-height:64px;background:color-mix(in srgb,var(--surface) 88%,transparent) url("../img/logo-sm.png") no-repeat 20px center/44px 44px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ah b{font:700 22px/1 "Cormorant Garamond",Georgia,serif}
+.ah>span{align-items:center}
+.ah .avatar b{font:inherit}
 .ab{max-width:1100px;margin:auto;padding:20px 16px calc(48px + env(safe-area-inset-bottom,0px))}
 
 /* Indicadores */
