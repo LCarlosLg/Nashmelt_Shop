@@ -18,6 +18,13 @@ module.exports = {
   ADMIN_USER: (env.ADMIN_USER || "admin").toLowerCase(),
   ADMIN_PASSWORD: env.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD,
 
+  // Acceso con Google (opcional). Si no se definen, el botón no aparece.
+  // PUBLIC_URL = dirección pública de la tienda (ej. https://nashmelt.com); en Google Cloud agrega
+  // PUBLIC_URL + "/api/auth/google/callback" como "URI de redireccionamiento autorizado".
+  GOOGLE_CLIENT_ID: env.GOOGLE_CLIENT_ID || "",
+  GOOGLE_CLIENT_SECRET: env.GOOGLE_CLIENT_SECRET || "",
+  PUBLIC_URL: (env.PUBLIC_URL || `http://localhost:${env.PORT || 3000}`).replace(/\/+$/, ""),
+
   COOKIE_NAME: "nm_sid",
   TRUST_PROXY: env.TRUST_PROXY === "1",
   CUSTOMER_TTL: 7 * 24 * 3600e3,

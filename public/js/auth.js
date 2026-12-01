@@ -3,7 +3,7 @@
 import { state } from "./state.js";
 import { AD_IDLE } from "./config.js";
 import { $, toast, closeAll } from "./utils.js";
-import { login, adminLogin, register, logout as apiLogout, fetchMe } from "./api.js";
+import { login, adminLogin, register, logout as apiLogout, fetchMe, fetchProviders } from "./api.js";
 import { flush } from "./cart.js";
 
 // main.js se encarga de recargar datos y pantalla cuando cambia la sesión
@@ -59,6 +59,7 @@ async function logout() {
   await flush();
   try { await apiLogout(); } catch (e) { /* la sesión caduca sola en el servidor */ }
   await onSession();
+  hidePasswords();
 }
 
 export async function admOut(idle) {
@@ -68,9 +69,45 @@ export async function admOut(idle) {
   if (idle) toast("Sesión de administrador cerrada por inactividad");
 }
 
+// Ojo de las contraseñas: alterna entre ocultas y visibles (ícono ojo abierto / ojo tachado)
+function hidePasswords() {
+  document.querySelectorAll("[data-eye]").forEach((b) => {
+    $(b.dataset.eye).type = "password";
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", "Mostrar contraseña");
+  });
+}
+
+function initEyes() {
+  document.querySelectorAll("[data-eye]").forEach((b) => {
+    b.onmousedown = (e) => e.preventDefault();   // el campo conserva el foco (y el teclado en el celular)
+    b.onclick = () => {
+      const inp = $(b.dataset.eye), show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      b.setAttribute("aria-pressed", String(show));
+      b.setAttribute("aria-label", show ? "Ocultar contraseña" : "Mostrar contraseña");
+    };
+  });
+}
+
+// Acceso con Google: el botón solo aparece si el servidor lo tiene configurado
+async function initGoogle() {
+  $("lgg").onclick = () => { location.href = "/api/auth/google"; };
+  if (new URLSearchParams(location.search).get("google")) {
+    $("lerr").textContent = "No se pudo entrar con Google. Inténtalo de nuevo o usa tu correo.";
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+  try {
+    if ((await fetchProviders()).google) { $("lgg").hidden = false; $("gor").hidden = false; }
+  } catch (e) { /* sin conexión: se queda solo el acceso con correo */ }
+}
+
 export function initAuth() {
+  initEyes();
+  initGoogle();
   document.querySelectorAll("[data-lt]").forEach((b) => {
     b.onclick = () => {
+      hidePasswords();
       document.querySelectorAll("[data-lt]").forEach((x) => x.classList.toggle("on", x === b));
       $("li").hidden = b.dataset.lt !== "in";
       $("lu").hidden = b.dataset.lt !== "up";

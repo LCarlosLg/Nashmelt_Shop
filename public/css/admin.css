@@ -29,6 +29,102 @@
 /* Campos de texto (login, formulario admin, buscador del inventario) */
 .lbox input,.fm input:not([type=checkbox]),.fm select,.fm textarea,.asq{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);text-align:left}
 
+/* ----------------------------------------------------------
+   1b · NUEVO DISEÑO DEL LOGIN (tarjeta con logo flotante, ojo de contraseña, acceso con Google)
+   Va después de la sección 1 para tener prioridad. Cubre #login (clientes) y #agate (admin).
+   ---------------------------------------------------------- */
+/* ===== Login de clientes: nuevo diseño =====
+   Pégalo AL FINAL de tu CSS (después de la sección "1 · LOGIN DE CLIENTES").
+   Usa tus variables (--brand, --on-brand, --surface, --soft, --line, --muted, --blush),
+   así que respeta el tema de tu tienda. Todo va con el prefijo :is(#login,#agate). */
+
+:is(#login,#agate){
+  position:fixed; inset:0; z-index:100; overflow:auto;
+  display:grid; place-items:center; padding:64px 20px 32px;
+  background:
+    radial-gradient(520px 420px at 0% 0%, color-mix(in srgb,var(--brand) 38%,transparent), transparent 70%),
+    radial-gradient(560px 480px at 100% 100%, color-mix(in srgb,var(--brand) 22%,transparent), transparent 70%),
+    var(--blush);
+}
+:is(#login,#agate)[hidden]{display:none}
+
+/* Tarjeta */
+:is(#login,#agate) .lbox{
+  position:relative; width:min(420px,100%); margin:0; padding:76px 32px 26px;
+  display:flex; flex-direction:column; gap:12px; text-align:center;
+  background:var(--surface); border:1px solid var(--line); border-radius:32px;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.45);
+}
+/* Logo flotando sobre el borde */
+:is(#login,#agate) .lgo{
+  position:absolute; top:-52px; left:50%; transform:translateX(-50%);
+  width:104px; height:104px; border-radius:50%;
+  border:4px solid var(--blush); box-shadow:0 10px 30px -8px color-mix(in srgb,var(--brand) 70%,transparent);
+}
+:is(#login,#agate) .lbox > p:not(.err){margin:0 0 6px}
+
+/* Pestañas con línea inferior (siguen usando .chip y .on) */
+:is(#login,#agate) .tabs{display:flex; justify-content:center; gap:22px; border-bottom:1px solid var(--line); margin-bottom:6px}
+:is(#login,#agate) .tabs .chip{
+  position:relative; background:none; border:0; border-radius:0; box-shadow:none;
+  padding:0 2px 12px; color:var(--muted); font-weight:600; font-size:14.5px; cursor:pointer;
+}
+:is(#login,#agate) .tabs .chip.on{color:inherit}
+:is(#login,#agate) .tabs .chip.on::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; border-radius:2px; background:var(--brand)}
+
+/* Campos */
+:is(#login,#agate) input:not([type=checkbox]){
+  width:100%; height:54px; padding:0 16px; box-sizing:border-box;
+  background:var(--soft); border:1px solid var(--line); border-radius:16px; outline:none;
+  font:inherit; transition:border-color .2s, box-shadow .2s;
+}
+:is(#login,#agate) input:not([type=checkbox]):focus{border-color:var(--brand); box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 25%,transparent)}
+
+/* Botones principales (Entrar / Crear cuenta) */
+:is(#login,#agate) .wa{
+  width:100%; height:54px; border:0; border-radius:16px; cursor:pointer;
+  background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand),#000 14%)); color:var(--on-brand);
+  font-weight:700; font-size:16px; box-shadow:0 14px 30px -12px var(--brand);
+  transition:transform .15s, filter .2s;
+}
+:is(#login,#agate) .wa:hover{filter:brightness(1.06)}
+:is(#login,#agate) .wa:active{transform:scale(.985)}
+
+/* Checkbox de privacidad y enlaces */
+:is(#login,#agate) .agree{display:flex; align-items:flex-start; gap:10px; text-align:left; font-size:13px; color:var(--muted)}
+:is(#login,#agate) .agree input{width:18px; height:18px; margin-top:1px; accent-color:var(--brand)}
+:is(#login,#agate) .agree a{color:var(--brand)}
+:is(#login,#agate) .lbox > a{color:var(--muted); text-underline-offset:3px}
+:is(#login,#agate) .lbox > a:hover{color:var(--brand)}
+:is(#login,#agate) .lbox > a[href="#admin"]{margin:-4px 0 4px}
+:is(#login,#agate) .err{margin:0}
+
+/* Separador y botón de Google */
+:is(#login,#agate) .or{display:flex; align-items:center; gap:14px; margin:6px 0; color:var(--muted); font-size:13px}
+:is(#login,#agate) .or::before,:is(#login,#agate) .or::after{content:""; flex:1; height:1px; background:var(--line)}
+:is(#login,#agate) .gbtn{
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  width:100%; height:52px; border:0; border-radius:16px; cursor:pointer;
+  background:#fff; color:#2a1f25; font:600 15px inherit; font-family:inherit;
+  transition:transform .15s, box-shadow .2s;
+}
+:is(#login,#agate) .gbtn:hover{box-shadow:0 8px 22px -8px rgba(0,0,0,.45)}
+:is(#login,#agate) .gbtn:active{transform:scale(.985)}
+
+:is(#login,#agate) :is(button,a):focus-visible{outline:3px solid var(--brand); outline-offset:2px}
+@media (prefers-reduced-motion:reduce){:is(#login,#agate) *{transition:none!important}}
+
+/* Contraseña con ojo para verla u ocultarla */
+:is(#login,#agate) .pw{position:relative}
+:is(#login,#agate) .pw input:not([type=checkbox]){padding-right:52px}
+:is(#login,#agate) .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer}
+:is(#login,#agate) .eye:hover{color:var(--brand)}
+:is(#login,#agate) .eye .ec{display:none}
+:is(#login,#agate) .eye[aria-pressed="true"] .eo{display:none}
+:is(#login,#agate) .eye[aria-pressed="true"] .ec{display:block}
+@media(max-width:380px){:is(#login,#agate) .lbox{padding:72px 18px 22px}}
+
+
 /* ==========================================================
    2 · PANEL DE ADMINISTRACIÓN
    ========================================================== */

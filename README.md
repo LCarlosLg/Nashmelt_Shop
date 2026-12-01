@@ -27,6 +27,17 @@ La primera vez que arranca se crea `data/nashmelt.db` y la cuenta de administrad
 - El servidor es quien decide los permisos: sin sesión no se entrega el catálogo, y solo el admin puede guardar productos,
   subir fotos o ver clientes.
 
+### Acceso con Google (opcional)
+El botón "Continuar con Google" del login solo aparece si defines estas variables antes de arrancar el servidor:
+```
+GOOGLE_CLIENT_ID=tu-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=tu-secreto
+PUBLIC_URL=https://tu-dominio.com
+```
+En [Google Cloud Console](https://console.cloud.google.com/apis/credentials) crea un "ID de cliente de OAuth" (aplicación web) y agrega como
+**URI de redireccionamiento autorizado**: `PUBLIC_URL/api/auth/google/callback` (en local: `http://localhost:3000/api/auth/google/callback`).
+Quien entra con Google queda como **cliente** (nunca admin); si su correo ya estaba registrado, entra a esa misma cuenta.
+
 ### Contraseña del administrador
 Usuario `admin`; la contraseña inicial está en `src/config.js` (`ADMIN_PASSWORD`) y solo se usa para crear la cuenta la primera vez.
 **Cámbiala** y quita el valor del archivo:

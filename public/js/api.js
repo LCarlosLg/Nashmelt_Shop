@@ -27,6 +27,7 @@ export async function fetchMe() {                     // usuario de la cookie, o
 export const login = (email, password) => call("POST", "/api/auth/login", { email, password }, { auth: true });
 export const adminLogin = (username, password) => call("POST", "/api/auth/admin-login", { username, password }, { auth: true });
 export const register = (data) => call("POST", "/api/auth/register", data, { auth: true });
+export const fetchProviders = () => call("GET", "/api/auth/providers", undefined, { auth: true });   // { google: true/false }
 export const logout = () => call("POST", "/api/auth/logout", undefined, { auth: true });
 
 /* ---------- Datos del usuario (carrito, favoritos, actividad) ---------- */

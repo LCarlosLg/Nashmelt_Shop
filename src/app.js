@@ -17,6 +17,9 @@ const API = {
   "POST /api/auth/login":       [auth.login, "public"],
   "POST /api/auth/admin-login": [auth.adminLogin, "public"],
   "POST /api/auth/logout":      [auth.logout, "public"],
+  "GET /api/auth/providers":    [auth.providers, "public"],
+  "GET /api/auth/google":       [auth.googleStart, "public"],
+  "GET /api/auth/google/callback": [auth.googleCallback, "public"],
 
   // Catálogo público: los visitantes ven solo los productos visibles (products.list filtra los ocultos)
   "GET /api/products":          [products.list, "public"],

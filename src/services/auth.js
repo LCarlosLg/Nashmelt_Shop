@@ -191,6 +191,88 @@ function me(req, res, ctx) {
   sendJson(res, 200, { user: ctx.user });
 }
 
+
+/* ---------- Acceso con Google (flujo OAuth de servidor) ----------
+   1) /api/auth/google redirige a Google · 2) Google vuelve a /callback con un código ·
+   3) el servidor lo canjea (directo con Google, por HTTPS) y entra o crea la cuenta de cliente.
+   La contraseña de estas cuentas queda como "google": verifyPassword la rechaza siempre. */
+const googleOn = () => !!(cfg.GOOGLE_CLIENT_ID && cfg.GOOGLE_CLIENT_SECRET);
+const GOOGLE_REDIRECT = () => cfg.PUBLIC_URL + "/api/auth/google/callback";
+const STATE_COOKIE = "nm_gst";
+
+function redirect(res, to) {
+  res.writeHead(302, { Location: to, "Cache-Control": "no-store" });
+  res.end();
+}
+
+function providers(req, res) {
+  sendJson(res, 200, { google: googleOn() });
+}
+
+function googleStart(req, res) {
+  if (!googleOn()) return redirect(res, "/?google=error");
+  const state = crypto.randomBytes(24).toString("base64url");
+  setCookie(res, STATE_COOKIE, state, { maxAge: 10 * 60e3, secure: isSecure(req) });
+  const params = new URLSearchParams({
+    client_id: cfg.GOOGLE_CLIENT_ID,
+    redirect_uri: GOOGLE_REDIRECT(),
+    response_type: "code",
+    scope: "openid email profile",
+    state,
+    prompt: "select_account",
+  });
+  redirect(res, "https://accounts.google.com/o/oauth2/v2/auth?" + params);
+}
+
+async function googleCallback(req, res) {
+  const ip = clientIp(req);
+  try {
+    if (!googleOn()) throw new Error("google_off");
+    const url = new URL(req.url, "http://localhost");
+    const code = url.searchParams.get("code") || "", state = url.searchParams.get("state") || "";
+    const saved = parseCookies(req)[STATE_COOKIE] || "";
+    const a = Buffer.from(state), b = Buffer.from(saved);
+    if (!code || !saved || a.length !== b.length || !crypto.timingSafeEqual(a, b)) throw new Error("bad_state");
+
+    // El token llega directo de Google por HTTPS, por eso basta validar sus datos (aud, iss, exp, correo verificado)
+    const r = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code, client_id: cfg.GOOGLE_CLIENT_ID, client_secret: cfg.GOOGLE_CLIENT_SECRET,
+        redirect_uri: GOOGLE_REDIRECT(), grant_type: "authorization_code",
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const tok = await r.json();
+    if (!r.ok || !tok.id_token) throw new Error("token_exchange");
+    const c = JSON.parse(Buffer.from(tok.id_token.split(".")[1], "base64url").toString("utf8"));
+    const okIss = c.iss === "https://accounts.google.com" || c.iss === "accounts.google.com";
+    if (c.aud !== cfg.GOOGLE_CLIENT_ID || !okIss || c.exp * 1000 < Date.now() || !c.email || c.email_verified !== true) {
+      throw new Error("bad_token");
+    }
+
+    const email = String(c.email).toLowerCase().slice(0, 120), now = Date.now();
+    let user = q.userByLogin.get(email, "customer"), isNew = false;
+    if (!user) {
+      const name = String(c.name || email.split("@")[0]).trim().slice(0, 80) || "Clienta";
+      const id = Number(q.insertUser.run("customer", email, name, email, "", "google", now).lastInsertRowid);
+      user = { id, role: "customer", name, email, phone: "" };
+      isNew = true;
+    }
+    q.touchLogin.run(now, now, user.id);
+    createSession(req, res, user);
+    // createSession fijó la cookie de sesión; aquí se agrega el borrado de la cookie temporal "state"
+    res.setHeader("Set-Cookie", [].concat(res.getHeader("Set-Cookie") || [], `${STATE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`));
+    logActivity(user.id, isNew ? "register" : "login");
+    securityLog.info(isNew ? "register" : "login_ok", { ip, login: email, role: "customer", userId: user.id, via: "google" });
+    redirect(res, "/");
+  } catch (e) {
+    securityLog.warn("google_login_failed", { ip, reason: e.message });
+    redirect(res, "/?google=error");
+  }
+}
+
 /* ---------- Arranque ---------- */
 async function init() {
   if (!q.adminExists.get()) {
@@ -209,7 +291,7 @@ async function init() {
 }
 
 module.exports = {
-  init, hashPassword, getSession, me, logout, register,
+  init, hashPassword, getSession, me, logout, register, providers, googleStart, googleCallback,
   login: loginHandler("customer"),
   adminLogin: loginHandler("admin"),
 };
