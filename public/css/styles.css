@@ -138,8 +138,13 @@ footer{margin-top:28px;padding:40px 16px calc(28px + env(safe-area-inset-bottom,
 
 /* Etiquetas: descuento (rosa) y NUEVO (menta, el descuento baja debajo) */
 .tag{position:absolute;top:10px;left:10px;background:var(--brand);color:var(--on-brand);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
-.tag.nw{background:var(--mint);color:var(--mint-ink)}
-.tag.nw~.tag{top:36px}
+/* Etiqueta "NUEVO": píldora ciruela→rosa con destello dorado y brillo que la recorre (solo si el equipo permite animaciones) */
+.tag.nw{display:inline-flex;align-items:center;gap:6px;overflow:hidden;padding:6px 12px 6px 9px;border-radius:999px;background:linear-gradient(135deg,#7d2f5e 0%,#c0447a 60%,#e0689a 100%);color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em;text-shadow:0 1px 1px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 18px -6px rgba(125,47,94,.7)}
+.tag.nw::before{content:"";width:12px;height:12px;flex:none;background:#ffe2a8;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z'/%3E%3C/svg%3E") center/contain no-repeat}
+.tag.nw::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg)}
+@media(prefers-reduced-motion:no-preference){.tag.nw::after{animation:nwshine 3.8s ease-in-out infinite}}
+@keyframes nwshine{0%,55%{left:-60%}100%{left:130%}}
+.tag.nw~.tag{top:44px}
 
 .info{padding:10px 2px 0;display:grid;gap:2px}
 .nm{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

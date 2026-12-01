@@ -23,7 +23,9 @@ export function defaultFilters() {
 }
 
 // ---------- Productos: helpers ----------
-export const isNew = (p) => !!p.added && Date.now() - p.added < 7 * 864e5;
+// Un producto lleva la etiqueta "NUEVO" solo durante los 3 días siguientes a su alta
+export const NEW_DAYS = 3;
+export const isNew = (p) => !!p.added && Date.now() - p.added < NEW_DAYS * 864e5;
 export const units = (p) => p.sizes.reduce((a, s) => a + (+p.stock[s] || 0), 0);
 export const pid = (id) => state.P.filter((p) => p.id === id)[0];
 // Todas las fotos del producto: la principal + las adicionales
