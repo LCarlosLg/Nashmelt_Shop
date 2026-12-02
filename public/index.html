@@ -6,7 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nashmelt · Catálogo de ropa para mujer</title>
 <meta name="description" content="Nashmelt, moda femenina. Nueva colección: estilo y elegancia para la mujer de hoy. Elige tus favoritos y haz tu pedido por WhatsApp.">
-<meta name="theme-color" content="#fbcbd5">
+<meta name="theme-color" content="#fbcbd5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1418" media="(prefers-color-scheme: dark)">
+<!-- App instalable (Android, iPhone, Windows, Mac) -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nashmelt">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <!-- SEO: indexación en Google -->
 <link rel="canonical" href="https://nashmeltshop-production.up.railway.app/">
@@ -132,6 +138,7 @@
   <a class="sbtn" href="https://www.facebook.com/share/1GQuYR7far/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>Facebook</a>
   <a class="sbtn" href="https://www.instagram.com/nashmelt.shop" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg>Instagram</a>
  </nav>
+ <p class="ft-inst"><button type="button" class="sbtn pri" id="inst" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg>Instalar la app</button></p>
  <div class="ft-loc">
   <p class="ft-l">Nos ubicamos en:</p>
   <p class="ft-a">Jade #127, Diamante 2, 85423 Guaymas, Son.</p>
@@ -177,5 +184,6 @@
 <div class="toast" id="toast">Publicando en la tienda…</div>
 
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/pwa.js"></script>
 
 </body></html>

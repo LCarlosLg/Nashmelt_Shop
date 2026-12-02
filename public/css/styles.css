@@ -114,6 +114,7 @@ footer{margin-top:28px;padding:40px 16px calc(28px + env(safe-area-inset-bottom,
 .sbtn:hover{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .sbtn.pri{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .sbtn.pri:hover{filter:brightness(.92)}
+.ft-inst{margin:22px 0 0}
 .ft-loc{display:grid;justify-items:center;gap:14px;margin:30px auto 0;padding-top:26px;max-width:560px;border-top:1px solid color-mix(in srgb,var(--brand) 18%,transparent)}
 .ft-l{margin:0 0 -8px;font:700 clamp(20px,3vw,24px)/1.2 "Cormorant Garamond",Georgia,serif}
 .ft-a{margin:0;max-width:30ch;font-size:15px;text-wrap:balance}
@@ -297,3 +298,5 @@ footer{margin-top:28px;padding:40px 16px calc(28px + env(safe-area-inset-bottom,
 
 /* Título del panel de administración */
 .ah b{font:700 22px/1 "Cormorant Garamond",Georgia,serif}
+
+.rt.low{color:var(--brand);font-weight:700}

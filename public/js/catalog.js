@@ -45,7 +45,7 @@ function cardHTML(p) {
     '<button class="fav' + (isFav ? " on" : "") + '" data-fav="' + p.id + '" aria-label="Favorito">' + (isFav ? "♥" : "♡") +
     '</button></div><div class="info"><div class="nmr"><div class="nm">' + esc(p.name) + '</div>' +
     (hexOf(p) ? '<span class="cdot" role="img" style="background:' + hexOf(p) + '" title="' + esc(p.color) + '" aria-label="Color: ' + esc(p.color) + '"></span>' : "") + '</div>' +
-    (u > 0 && u <= 3 ? '<div class="rt">¡Últimas ' + u + "!</div>" : "") + '<div class="pr"><b>' + money(p.price) + "</b>" +
+    (u > 0 && u < 5 ? '<div class="rt">¡Últimas ' + u + "!</div>" : "") + '<div class="pr"><b>' + money(p.price) + "</b>" +
     (p.old ? "<s>" + money(p.old) + "</s>" : "") + '<button class="add" data-open="' + p.id + '" aria-label="Agregar">+</button></div></div></article>';
 }
 
@@ -139,8 +139,8 @@ function drawModal() {
     '</div><div class="rt">Color: ' + p.color + "</div>" + (p.desc ? "<div>" + esc(p.desc) + "</div>" : "") +
     '<div><h3 style="margin:0 0 6px;font-size:14px">Talla</h3><div class="opts">' +
     p.sizes.map((s) => '<button class="opt' + (s === selS ? " on" : "") + '" data-ms="' + s + '"' + (p.stock[s] > 0 ? "" : " disabled") + ">" +
-      s + (p.stock[s] > 0 && p.stock[s] <= 3 ? " (" + p.stock[s] + ")" : "") + "</button>").join("") +
-    '</div></div><div class="q"><button data-mq="-1">−</button><b>' + qty + '</b><button data-mq="1">+</button></div><button class="wa" id="madd"' +
+      s + (p.stock[s] > 0 && p.stock[s] < 5 ? " (" + p.stock[s] + ")" : "") + "</button>").join("") +
+    '</div>' + (p.stock[selS] > 0 && p.stock[selS] < 5 ? '<div class="rt low">¡Quedan ' + p.stock[selS] + (p.stock[selS] === 1 ? " disponible!" : " disponibles!") + "</div>" : "") + '</div><div class="q"><button data-mq="-1">−</button><b>' + qty + '</b><button data-mq="1">+</button></div><button class="wa" id="madd"' +
     (selS ? "" : " disabled") + ">" + (selS ? "Guardar en mi pedido" : "Agotado") + "</button></div>";
 }
 
