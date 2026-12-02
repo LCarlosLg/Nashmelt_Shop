@@ -16,20 +16,55 @@ export function toast(m) {
   toast.t = setTimeout(() => t.classList.remove("show"), 1800);
 }
 
+/* ===== Botón "Atrás" (celular, laptop y app instalada) =====
+   Cada capa que se abre (carrito, filtros, producto, foto ampliada) agrega una entrada al historial.
+   Así "Atrás" cierra primero esa capa en lugar de sacar a la clienta de la tienda. */
+const layers = [];            // capas abiertas, la última es la que está arriba
+const closers = {};           // cómo se cierra cada capa sin tocar el historial
+let skip = 0;                 // "Atrás" que provocamos nosotros al cerrar con la X, el fondo oscuro o Esc
+
+export function layerOpen(name, closeFn) {
+  if (layers.includes(name)) return;
+  layers.push(name);
+  closers[name] = closeFn;
+  history.pushState({ nmLayer: name }, "");
+}
+export function layerClosed(name) {          // se cerró desde la pantalla: se quita su entrada del historial
+  const i = layers.indexOf(name);
+  if (i < 0) return;                         // ya se cerró con el botón Atrás
+  const n = layers.length - i;
+  layers.splice(i);
+  skip++;
+  history.go(-n);
+}
+addEventListener("popstate", () => {
+  if (skip > 0) { skip--; return; }
+  const name = layers.pop();                 // botón Atrás: cierra la capa de arriba
+  if (name) closers[name]();
+});
+
 /* ===== Paneles flotantes: filtros (móvil), carrito, modal y fondo oscuro ===== */
 export function panel(open) {
+  const was = $("filters").classList.contains("open");
   $("filters").classList.toggle("open", open);
   $("ov").classList.toggle("show", open);
+  if (open && !was) layerOpen("filters", () => panel(false));
+  else if (!open && was) layerClosed("filters");
 }
 export function cartOpen(o) {
+  const was = $("drawer").classList.contains("open");
   $("drawer").classList.toggle("open", o);
   $("ov").classList.toggle("show", o);
+  if (o && !was) layerOpen("cart", () => cartOpen(false));
+  else if (!o && was) layerClosed("cart");
 }
 export function closeAll() {
   cartOpen(false);
   panel(false);
+  const wasModal = $("modal").classList.contains("show");
   $("modal").classList.remove("show");
   $("ov").classList.remove("show");
+  if (wasModal) layerClosed("modal");
 }
 export function initOverlay() {
   $("ov").onclick = closeAll;

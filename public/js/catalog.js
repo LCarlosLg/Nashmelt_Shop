@@ -1,6 +1,6 @@
 import { state, defaultFilters, isNew, units, pid, gallery } from "./state.js";
 import { CFG, CATS, COLORS, SIZES } from "./config.js";
-import { $, esc, money, toast, panel, closeAll } from "./utils.js";
+import { $, esc, money, toast, panel, closeAll, layerOpen, layerClosed } from "./utils.js";
 import { save, badges, drawCart } from "./cart.js";
 
 // Filtros activos → sincroniza los controles con el estado
@@ -120,6 +120,7 @@ function openModal(id) {
   drawModal();
   $("modal").classList.add("show");
   $("ov").classList.add("show");
+  layerOpen("modal", closeAll);
 }
 
 function drawModal() {
@@ -159,11 +160,13 @@ function openZoom(p, src) {
     document.removeEventListener("keydown", onKey, true);
     z.remove();
     if (prev && prev.focus) prev.focus();
+    layerClosed("zoom");
   };
   const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); done(); } };   // Esc cierra solo el visor, no el modal
   z.onclick = done;
   document.addEventListener("keydown", onKey, true);
   document.body.appendChild(z);
+  layerOpen("zoom", done);
   z.querySelector(".zx").focus();
 }
 
