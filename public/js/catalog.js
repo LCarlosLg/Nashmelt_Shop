@@ -8,8 +8,13 @@ function syncUI() {
   const S = state.S;
   $("pmin").value = S.min; $("pmax").value = S.max;
   $("prL").textContent = money(S.min) + " – " + money(S.max);
-  document.querySelectorAll("#chips .chip").forEach((c) =>
-    c.classList.toggle("on", c.dataset.c === "Nuevo" ? S.nw : c.dataset.c === S.cat));
+  // Solo UN botón de categoría queda activo: "Nuevo" si está encendido; si no, la categoría elegida
+  const activa = S.nw ? "Nuevo" : S.cat;
+  document.querySelectorAll("#chips .chip").forEach((c) => {
+    const on = c.dataset.c === activa;
+    c.classList.toggle("on", on);
+    c.setAttribute("aria-pressed", String(on));
+  });
   document.querySelectorAll("[data-s]").forEach((c) => c.classList.toggle("on", c.dataset.s === S.sz));
   document.querySelectorAll("[data-k]").forEach((c) => c.classList.toggle("on", c.dataset.k === S.col));
   $("oOff").classList.toggle("on", S.off);
@@ -84,7 +89,12 @@ export function initCatalog() {
   $("more").onclick = () => { state.S.n += CFG.page; render(); };
   $("chips").onclick = (e) => {
     const c = e.target.dataset.c;
-    if (c) change((S) => { if (c === "Nuevo") S.nw = !S.nw; else S.cat = c; });
+    // "Nuevo" funciona como una categoría más: no se combina con otra y al elegir cualquier categoría se apaga
+    if (c) change((S) => {
+      if (c === "Nuevo") { S.nw = !S.nw; if (S.nw) S.cat = "Todo"; }
+      else { S.cat = c; S.nw = false; }
+    });
+    if (c) e.target.blur();   // quita el foco del botón: evita que se vea "pegado" (aro de foco / estado táctil)
   };
   $("pmin").oninput = (e) => change((S) => { S.min = Math.min(+e.target.value, S.max); });
   $("pmax").oninput = (e) => change((S) => { S.max = Math.max(+e.target.value, S.min); });

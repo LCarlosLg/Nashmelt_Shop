@@ -95,6 +95,10 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:co
 .chips{max-width:1300px;margin:auto;display:flex;gap:8px;overflow-x:auto;padding:20px 14px 0;scrollbar-width:none}
 .chip{flex:none;padding:7px 16px;border-radius:999px;background:var(--soft);white-space:nowrap}
 .chip.on{background:var(--text);color:var(--bg)}
+/* Botones de categoría: sin resaltado táctil ni aro de foco residual; solo el activo se ve seleccionado */
+#chips .chip{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#chips .chip:not(.on){background:var(--soft);color:var(--text)}
+#chips .chip:focus:not(:focus-visible){outline:0}
 
 /* Contenedor principal y título del catálogo */
 main{max-width:1300px;margin:auto;padding:18px 14px 90px;display:grid;gap:24px}
