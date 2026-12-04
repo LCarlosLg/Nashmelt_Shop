@@ -86,14 +86,15 @@ function initWhatsApp() {
     let tot = 0, pzs = 0;
     const lines = [];
     const L = [
-      "🛍️ *Pedido " + num + "*",
-      "Nashmelt Boutique · " + now.toLocaleDateString("es-MX", { day: "2-digit", month: "long", year: "numeric" }) + ", " + now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }),
+      "✦ *NASHMELT BOUTIQUE* ✦",
+      "Pedido " + num,
+      "_" + now.toLocaleDateString("es-MX", { day: "2-digit", month: "long", year: "numeric" }) + ", " + now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) + "_",
       "",
-      "👤 *Cliente:* " + (U ? U.name : "—"),
+      "Cliente: " + (U ? U.name : "—"),
     ];
-    if (U && U.phone) L.push("📱 *WhatsApp:* " + U.phone);
-    if (U && U.email) L.push("✉️ *Correo:* " + U.email);
-    L.push("", "*Prendas:*");
+    if (U && U.phone) L.push("WhatsApp: " + U.phone);
+    if (U && U.email) L.push("Correo: " + U.email);
+    L.push("", "*Prendas*");
     state.cart.forEach((c, i) => {
       const p = pid(c.id), sub = p.price * c.qty;
       tot += sub; pzs += c.qty;
