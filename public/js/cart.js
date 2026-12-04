@@ -1,7 +1,7 @@
 import { state, pid } from "./state.js";
 import { saveState, postEvent } from "./api.js";
 import { CFG } from "./config.js";
-import { $, esc, money, cartOpen } from "./utils.js";
+import { $, esc, money, cartOpen, toast } from "./utils.js";
 
 // Carrito y favoritos: viven en la base de datos de cada usuario (tabla user_state).
 // Se cargan al iniciar sesión y se guardan solos unos instantes después de cada cambio.
@@ -71,21 +71,41 @@ export function initCart() {
 }
 
 // ---------- Pedido por WhatsApp ----------
+// Número de pedido: NM-AAMMDD-XXXX (fecha + 4 caracteres al azar, sin letras que se confundan: O/0, I/1)
+function orderNumber() {
+  const d = new Date(), pad = (n) => String(n).padStart(2, "0");
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = new Uint8Array(4);
+  crypto.getRandomValues(r);
+  return "NM-" + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + [...r].map((b) => abc[b % abc.length]).join("");
+}
+
 // Pedido por WhatsApp (wa.me solo admite texto: las imágenes van como enlaces)
 function initWhatsApp() {
   $("wa").onclick = () => {
-    const U = state.USER;
-    let tot = 0;
-    const L = ["¡Hola! Soy " + (U ? U.name : "cliente") + (U && U.phone ? " (" + U.phone + ")" : "") + ". Quiero realizar este pedido:", ""];
+    const U = state.USER, num = orderNumber(), now = new Date();
+    let tot = 0, pzs = 0;
+    const lines = [];
+    const L = [
+      "🛍️ *Pedido " + num + "*",
+      "Nashmelt Boutique · " + now.toLocaleDateString("es-MX", { day: "2-digit", month: "long", year: "numeric" }) + ", " + now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }),
+      "",
+      "👤 *Cliente:* " + (U ? U.name : "—"),
+    ];
+    if (U && U.phone) L.push("📱 *WhatsApp:* " + U.phone);
+    if (U && U.email) L.push("✉️ *Correo:* " + U.email);
+    L.push("", "*Prendas:*");
     state.cart.forEach((c, i) => {
-      const p = pid(c.id);
-      tot += p.price * c.qty;
-      L.push((i + 1) + ". " + p.name + " (Ref. " + p.id + ")", "   Talla: " + c.size + " · Cant.: " + c.qty + " · " + money(p.price * c.qty));
+      const p = pid(c.id), sub = p.price * c.qty;
+      tot += sub; pzs += c.qty;
+      lines.push({ id: p.id, name: p.name, size: c.size, color: p.color, qty: c.qty, price: p.price });
+      L.push((i + 1) + ". " + p.name + " (Ref. " + p.id + ")",
+        "   Talla: " + c.size + " · Color: " + p.color + " · Cant.: " + c.qty + " × " + money(p.price) + " = " + money(sub));
       if (p.img.indexOf("data:") !== 0) L.push("   Imagen: " + new URL(p.img, location.href).href);
       L.push("");
     });
-    L.push("*Total: " + money(tot) + "*");
-    postEvent("order", { items: state.cart.reduce((a, c) => a + c.qty, 0), total: tot }).catch(() => {}); // queda en el historial del cliente
+    L.push("*Total: " + money(tot) + "* (" + pzs + (pzs === 1 ? " pieza" : " piezas") + ")", "", "Quedo atenta a la confirmación. ¡Gracias!");
+    postEvent("order", { items: pzs, total: tot, number: num, lines }).catch(() => {}); // queda en el historial del cliente y del panel
     window.open("https://wa.me/" + CFG.phone + "?text=" + encodeURIComponent(L.join("\n")), "_blank");
+    toast("Pedido " + num + " listo en WhatsApp");
   };
 }

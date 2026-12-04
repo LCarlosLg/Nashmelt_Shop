@@ -1,8 +1,8 @@
 import { state, setProducts } from "./state.js";
 import { fetchMe, fetchProducts, fetchState, setUnauthorizedHandler } from "./api.js";
-import { $, initOverlay, closeAll, toast } from "./utils.js";
+import { $, initOverlay, closeAll, toast, syncInert } from "./utils.js";
 import { badges, drawCart, initCart, applyState } from "./cart.js";
-import { initCatalog, render, setupFilters } from "./catalog.js";
+import { initCatalog, render, setupFilters, capturePendingLink, openPendingLink } from "./catalog.js";
 import { initAuth, ui, isAdminRoute, setSessionHook } from "./auth.js";
 import { initAdmin, admR } from "./admin.js";
 
@@ -19,7 +19,9 @@ function route() {
     $("agate").hidden = true;
     $("admin").hidden = true;
     ui(); drawCart(); render();
+    openPendingLink();   // si llegó por el enlace de una prenda, la abre
   }
+  syncInert();
 }
 
 // Carga lo que depende de quién inició sesión: catálogo, carrito y favoritos
@@ -37,7 +39,7 @@ function clearData() {
   setProducts([]);
   setupFilters();
   state.cart = []; state.fav = []; state.dirty = false;
-  state.AE = { tab: "inv", q: "", f: null, del: null, customers: null };
+  state.AE = { tab: "inv", q: "", f: null, del: null, customers: null, orders: null };
 }
 
 // Pregunta al servidor quién es el usuario de la cookie y deja la pantalla en consecuencia
@@ -51,10 +53,13 @@ async function establish() {
 
 async function start() {
   initOverlay();
+  const skipLink = document.querySelector(".skip");   // "Saltar al catálogo": lleva el foco al contenido sin cambiar la dirección
+  if (skipLink) skipLink.onclick = (e) => { e.preventDefault(); $("catalogo").focus(); };
   initCatalog();
   initCart();
   initAuth();
   initAdmin();
+  capturePendingLink();
 
   setSessionHook(establish);
   setUnauthorizedHandler(() => {          // el servidor respondió 401: la sesión venció

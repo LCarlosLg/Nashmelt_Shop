@@ -15,10 +15,10 @@ function syncUI() {
     c.classList.toggle("on", on);
     c.setAttribute("aria-pressed", String(on));
   });
-  document.querySelectorAll("[data-s]").forEach((c) => c.classList.toggle("on", c.dataset.s === S.sz));
-  document.querySelectorAll("[data-k]").forEach((c) => c.classList.toggle("on", c.dataset.k === S.col));
-  $("oOff").classList.toggle("on", S.off);
-  $("favT").classList.toggle("on", S.favOnly);   // el corazón del encabezado se rellena cuando "solo favoritos" está activo
+  document.querySelectorAll("[data-s]").forEach((c) => { c.classList.toggle("on", c.dataset.s === S.sz); c.setAttribute("aria-pressed", String(c.dataset.s === S.sz)); });
+  document.querySelectorAll("[data-k]").forEach((c) => { c.classList.toggle("on", c.dataset.k === S.col); c.setAttribute("aria-pressed", String(c.dataset.k === S.col)); });
+  $("oOff").classList.toggle("on", S.off); $("oOff").setAttribute("aria-pressed", String(S.off));
+  $("favT").classList.toggle("on", S.favOnly); $("favT").setAttribute("aria-pressed", String(S.favOnly));   // el corazón del encabezado se rellena cuando "solo favoritos" está activo
 }
 
 const SORTS = {
@@ -47,11 +47,11 @@ function cardHTML(p) {
   return '<article class="card' + (u ? "" : " so") + '" data-id="' + p.id + '"><div class="pic" data-open="' + p.id +
     '"><img loading="lazy" alt="' + esc(p.name) + '" src="' + p.img + '">' + (isNew(p) ? '<span class="tag nw">NUEVO</span>' : "") +
     (p.old ? '<span class="tag">-' + Math.round((1 - p.price / p.old) * 100) + "%</span>" : "") +
-    '<button class="fav' + (isFav ? " on" : "") + '" data-fav="' + p.id + '" aria-label="Favorito">' + (isFav ? "♥" : "♡") +
+    '<button class="fav' + (isFav ? " on" : "") + '" data-fav="' + p.id + '" aria-pressed="' + isFav + '" aria-label="' + (isFav ? "Quitar de favoritos: " : "Agregar a favoritos: ") + esc(p.name) + '">' + (isFav ? "♥" : "♡") +
     '</button></div><div class="info"><div class="nmr"><div class="nm">' + esc(p.name) + '</div>' +
     (hexOf(p) ? '<span class="cdot" role="img" style="background:' + hexOf(p) + '" title="' + esc(p.color) + '" aria-label="Color: ' + esc(p.color) + '"></span>' : "") + '</div>' +
-    (u > 0 && u < 5 ? '<div class="rt">¡Últimas ' + u + "!</div>" : "") + '<div class="pr"><b>' + money(p.price) + "</b>" +
-    (p.old ? "<s>" + money(p.old) + "</s>" : "") + '<button class="add" data-open="' + p.id + '" aria-label="Agregar">+</button></div></div></article>';
+    (u > 0 && u < CFG.low ? '<div class="rt">¡Últimas ' + u + "!</div>" : "") + '<div class="pr"><b>' + money(p.price) + "</b>" +
+    (p.old ? "<s>" + money(p.old) + "</s>" : "") + '<button class="add" data-open="' + p.id + '" aria-label="Elegir talla y agregar: ' + esc(p.name) + '">+</button></div></div></article>';
 }
 
 export function render() {
@@ -78,7 +78,7 @@ export function initCatalog() {
     '<button class="chip' + (c === "Todo" ? " on" : "") + '" data-c="' + c + '">' + c + "</button>").join("");
   $("fs").innerHTML = SIZES.map((s) => '<button class="opt" data-s="' + s + '">' + s + "</button>").join("");
   $("fc").innerHTML = COLORS.map((c) =>
-    '<button class="sw" title="' + c[0] + '" data-k="' + c[0] + '" style="background:' + c[1] + '"></button>').join("");
+    '<button class="sw" title="' + c[0] + '" aria-label="Color ' + c[0] + '" data-k="' + c[0] + '" style="background:' + c[1] + '"></button>').join("");
 
   let tm;
   $("q").addEventListener("input", (e) => {
@@ -133,11 +133,15 @@ function openModal(id) {
   layerOpen("modal", closeAll);
 }
 
+const SHARE_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+
 function drawModal() {
   const p = state.cur, { selS, qty } = state;
+  const prev = document.activeElement, inModal = prev && $("modal").contains(prev) ? prev : null;
+  const keep = inModal ? ["data-ms", "data-mq", "data-gnav", "data-gi", "id"].map((a) => inModal.hasAttribute(a) ? "[" + a + '="' + inModal.getAttribute(a) + '"]' : "").filter(Boolean)[0] : "";
   const g = gallery(p), gi = Math.min(state.gi, g.length - 1), multi = g.length > 1;
   $("modal").innerHTML =
-    '<div class="mgal"><div class="mimg" data-zoom role="button" tabindex="0" aria-label="Ver la foto completa"><img alt="' + esc(p.name) +
+    '<div class="mgal"><div class="mimg" data-zoom role="button" tabindex="0" aria-label="Ver completa la foto de la prenda"><img alt="' + esc(p.name) +
     '" src="' + esc(g[gi]) + '">' +
     (multi ? '<button type="button" class="gnav gp" data-gnav="-1" aria-label="Foto anterior">‹</button>' +
              '<button type="button" class="gnav gn" data-gnav="1" aria-label="Foto siguiente">›</button>' +
@@ -145,14 +149,44 @@ function drawModal() {
     '<span class="zh">' + ZOOM_IC + 'Ver completa</span></div>' +
     (multi ? '<div class="thumbs">' + g.map((u, i) => '<button type="button" class="th' + (i === gi ? " on" : "") + '" data-gi="' + i +
       '" aria-label="Ver foto ' + (i + 1) + '"><img alt="" src="' + esc(u) + '"></button>').join("") + "</div>" : "") +
-    '</div><div class="mb"><button style="justify-self:end;font-size:22px" id="mx" aria-label="Cerrar">×</button><h2>' +
+    '</div><div class="mb"><div class="mtop"><button type="button" id="msh" aria-label="Compartir enlace de esta prenda" title="Compartir">' + SHARE_IC + '</button><button type="button" id="mx" aria-label="Cerrar" style="font-size:22px">×</button></div><h2>' +
     esc(p.name) + '</h2><div class="pr"><b style="font-size:22px">' + money(p.price) + "</b>" + (p.old ? "<s>" + money(p.old) + "</s>" : "") +
     '</div><div class="rt">Color: ' + p.color + "</div>" + (p.desc ? "<div>" + esc(p.desc) + "</div>" : "") +
     '<div><h3 style="margin:0 0 6px;font-size:14px">Talla</h3><div class="opts">' +
     p.sizes.map((s) => '<button class="opt' + (s === selS ? " on" : "") + '" data-ms="' + s + '"' + (p.stock[s] > 0 ? "" : " disabled") + ">" +
-      s + (p.stock[s] > 0 && p.stock[s] < 5 ? " (" + p.stock[s] + ")" : "") + "</button>").join("") +
-    '</div>' + (p.stock[selS] > 0 && p.stock[selS] < 5 ? '<div class="rt low">¡Quedan ' + p.stock[selS] + (p.stock[selS] === 1 ? " disponible!" : " disponibles!") + "</div>" : "") + '</div><div class="q"><button data-mq="-1">−</button><b>' + qty + '</b><button data-mq="1">+</button></div><button class="wa" id="madd"' +
+      s + (p.stock[s] > 0 && p.stock[s] < CFG.low ? " (" + p.stock[s] + ")" : "") + "</button>").join("") +
+    '</div>' + (p.stock[selS] > 0 && p.stock[selS] < CFG.low ? '<div class="rt low">¡Quedan ' + p.stock[selS] + (p.stock[selS] === 1 ? " disponible!" : " disponibles!") + "</div>" : "") + '</div><div class="q"><button data-mq="-1">−</button><b>' + qty + '</b><button data-mq="1">+</button></div><button class="wa" id="madd"' +
     (selS ? "" : " disabled") + ">" + (selS ? "Guardar en mi pedido" : "Agotado") + "</button></div>";
+  if (keep) { const el = $("modal").querySelector(keep); if (el && !el.disabled) el.focus({ preventScroll: true }); }
+}
+
+// ---------- Enlace directo a una prenda ----------
+// Comparte https://tu-tienda/?p=ID. Quien lo abra inicia sesión (o se registra) y la prenda se abre sola.
+function shareProduct(p) {
+  const url = location.origin + "/?p=" + p.id;
+  if (navigator.share) {
+    navigator.share({ title: p.name, text: p.name + " · " + money(p.price) + " en Nashmelt Boutique", url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => toast("Enlace copiado ✓"), () => toast(url));
+  } else toast(url);
+}
+
+const PENDING = "nm_p";   // prenda pedida por enlace; se conserva mientras la clienta inicia sesión (también con Google)
+export function capturePendingLink() {
+  const u = new URLSearchParams(location.search), id = u.get("p");
+  if (id === null) return;
+  if (/^\d{1,9}$/.test(id)) { try { sessionStorage.setItem(PENDING, id); } catch (e) { /* sin almacenamiento */ } }
+  u.delete("p");
+  const rest = u.toString();
+  history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+}
+export function openPendingLink() {
+  let id = null;
+  try { id = sessionStorage.getItem(PENDING); } catch (e) { /* sin almacenamiento */ }
+  if (!id || !state.USER || !state.P.length) return;      // espera a que haya sesión y catálogo
+  try { sessionStorage.removeItem(PENDING); } catch (e) { /* nada */ }
+  const p = pid(+id);
+  if (p && p.active !== false) openModal(p.id); else toast("Esa prenda ya no está disponible");
 }
 
 // ---------- Foto completa (visor) ----------
@@ -191,6 +225,7 @@ function initModal() {
     const th = t.closest && t.closest("[data-gi]");
     if (th) { state.gi = +th.dataset.gi; drawModal(); return; }
     if (t.closest && t.closest("[data-zoom]")) { openZoom(p, gallery(p)[state.gi]); return; }
+    if (t.closest && t.closest("#msh")) { shareProduct(p); return; }
     if (t.id === "mx") closeAll();
     if (t.dataset.ms) { state.selS = t.dataset.ms; drawModal(); }
     if (t.dataset.mq) {

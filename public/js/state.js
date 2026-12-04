@@ -12,7 +12,7 @@ export const state = {
   USER: null,
   // panel admin
   dirty: false,
-  AE: { tab: "inv", q: "", f: null, del: null, customers: null },
+  AE: { tab: "inv", q: "", f: null, del: null, customers: null, orders: null },
 };
 
 export function defaultFilters() {

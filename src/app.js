@@ -31,6 +31,7 @@ const API = {
   "POST /api/me/events":        [account.addEvent, "user"],
 
   "GET /api/admin/customers":   [account.customers, "admin"],
+  "GET /api/admin/orders":      [account.orders, "admin"],
 };
 
 // Tipos de archivo que faltan en la tabla MIME de config.js (tipografías, manifiesto de la app y SEO)

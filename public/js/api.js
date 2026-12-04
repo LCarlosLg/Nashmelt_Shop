@@ -46,3 +46,4 @@ export async function uploadImage(blob) {
 
 /* ---------- Solo administrador ---------- */
 export const fetchCustomers = () => call("GET", "/api/admin/customers");
+export const fetchOrders = () => call("GET", "/api/admin/orders");

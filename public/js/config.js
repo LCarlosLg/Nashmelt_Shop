@@ -1,6 +1,6 @@
 // ====== CONFIGURACIÓN ======
 // Número de WhatsApp: código de país + número, sin "+" ni espacios.
-export const CFG = { phone: "526221272401", cur: "$", page: 12 };
+export const CFG = { phone: "526221272401", cur: "$", page: 12, low: 5 };   // low: se avisa de existencias cuando quedan MENOS de estas piezas
 
 export const CATS = ["Vestidos", "Blusas", "Pantalones", "Faldas", "Conjuntos", "Abrigos", "Accesorios", "Termos", "Juguetes", "Perfumes", "Cosméticos"];
 export const COLORS = [

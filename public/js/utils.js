@@ -21,26 +21,54 @@ export function toast(m) {
    Así "Atrás" cierra primero esa capa en lugar de sacar a la clienta de la tienda. */
 const layers = [];            // capas abiertas, la última es la que está arriba
 const closers = {};           // cómo se cierra cada capa sin tocar el historial
+const opener = {};            // quién tenía el foco al abrir cada capa (para devolvérselo al cerrar)
 let skip = 0;                 // "Atrás" que provocamos nosotros al cerrar con la X, el fondo oscuro o Esc
+
+// Accesibilidad: mientras hay una ventana, pantalla de acceso o panel encima, lo de atrás no recibe foco ni lector de pantalla
+const BG = "body > .skip, body > header, body > main, body > footer, body > nav, body > .banner, body > .chips";
+export function syncInert() {
+  const gate = ["login", "agate", "admin"].some((id) => { const e = $(id); return e && !e.hidden; });
+  const over = gate || layers.some((l) => l !== "filters");   // el panel de filtros vive dentro de <main>
+  document.querySelectorAll(BG).forEach((e) => { e.inert = over; });
+  const zoom = layers.includes("zoom");
+  const modal = $("modal"); if (modal) modal.inert = zoom;
+  const drawer = $("drawer");                // cerrado queda fuera de pantalla: que el teclado no pueda entrar
+  if (drawer) drawer.inert = zoom || !drawer.classList.contains("open");
+  const fo = $("fo"), fil = $("filters");    // en móvil el panel de filtros también es una ventana deslizable
+  if (fo && fil) fil.inert = getComputedStyle(fo).display !== "none" && !fil.classList.contains("open");
+}
+addEventListener("resize", () => syncInert());
+const FOCUS = { modal: "#mx", cart: "#dx", filters: "#filters button" };   // dónde cae el foco al abrir
+
+function released(name) {
+  syncInert();
+  const o = opener[name]; delete opener[name];
+  if (name !== "zoom" && o && o.focus && document.contains(o)) requestAnimationFrame(() => o.focus({ preventScroll: true }));
+}
 
 export function layerOpen(name, closeFn) {
   if (layers.includes(name)) return;
+  opener[name] = document.activeElement;
   layers.push(name);
   closers[name] = closeFn;
   history.pushState({ nmLayer: name }, "");
+  syncInert();
+  const sel = FOCUS[name];
+  if (sel) requestAnimationFrame(() => { const el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); });
 }
 export function layerClosed(name) {          // se cerró desde la pantalla: se quita su entrada del historial
   const i = layers.indexOf(name);
   if (i < 0) return;                         // ya se cerró con el botón Atrás
   const n = layers.length - i;
-  layers.splice(i);
+  const gone = layers.splice(i);
   skip++;
   history.go(-n);
+  gone.forEach(released);
 }
 addEventListener("popstate", () => {
   if (skip > 0) { skip--; return; }
   const name = layers.pop();                 // botón Atrás: cierra la capa de arriba
-  if (name) closers[name]();
+  if (name) { closers[name](); released(name); }
 });
 
 /* ===== Paneles flotantes: filtros (móvil), carrito, modal y fondo oscuro ===== */

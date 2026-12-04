@@ -78,6 +78,9 @@ const q = {
                          ON CONFLICT(user_id) DO UPDATE SET cart = excluded.cart, favs = excluded.favs, updated_at = excluded.updated_at`),
 
   log: db.prepare("INSERT INTO activity (user_id, type, detail, created_at) VALUES (?, ?, ?, ?)"),
+  orders: db.prepare(`SELECT a.id, a.detail, a.created_at, u.id AS user_id, u.name, u.email, u.phone
+                      FROM activity a LEFT JOIN users u ON u.id = a.user_id
+                      WHERE a.type = 'order' ORDER BY a.id DESC LIMIT 300`),
   customers: db.prepare(`SELECT u.id, u.name, u.email, u.phone, u.created_at, u.last_login_at, u.last_seen_at,
                                 (SELECT COUNT(*) FROM activity a WHERE a.user_id = u.id AND a.type = 'order') AS orders
                          FROM users u WHERE u.role = 'customer' ORDER BY u.created_at DESC`),

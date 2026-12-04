@@ -2,7 +2,7 @@
 // aquí solo se envían los formularios y se muestran los errores. La sesión vive en una cookie HttpOnly.
 import { state } from "./state.js";
 import { AD_IDLE } from "./config.js";
-import { $, toast, closeAll, confirmSession, shortName } from "./utils.js";
+import { $, toast, closeAll, confirmSession, shortName, syncInert } from "./utils.js";
 import { login, adminLogin, register, logout as apiLogout, fetchMe, fetchProviders } from "./api.js";
 import { flush } from "./cart.js";
 
@@ -32,6 +32,7 @@ export function ui() {
   $("back").hidden = !(adm && !isAdminRoute());
   $("uacc").hidden = !U || adm;
   if (U && !adm) showProfile(U);
+  syncInert();
 }
 
 // Envía un formulario: bloquea el botón, muestra el error del servidor y, si sale bien, recarga la sesión

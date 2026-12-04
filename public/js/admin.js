@@ -1,7 +1,7 @@
 import { state, art, units, pid, nid } from "./state.js";
-import { CATS, COLORS, SIZES } from "./config.js";
+import { CFG, CATS, COLORS, SIZES } from "./config.js";
 import { $, esc, money, toast, confirmSession, shortName } from "./utils.js";
-import { saveProducts, uploadImage, fetchCustomers } from "./api.js";
+import { saveProducts, uploadImage, fetchCustomers, fetchOrders } from "./api.js";
 import { admOut } from "./auth.js";
 
 const mark = () => { state.dirty = true; };
@@ -104,6 +104,29 @@ async function loadCustomers() {
   catch (e) { if (e.code !== 401) toast(e.message); }
 }
 
+// Pedidos enviados por WhatsApp (solo lectura): número, cliente, prendas y total
+function ordersH() {
+  const L = state.AE.orders;
+  if (!L) return '<div class="empty">Cargando pedidos…</div>';
+  if (!L.length) return '<div class="empty">Todavía no hay pedidos enviados.</div>';
+  return L.map((o) => {
+    const c = o.customer;
+    const prendas = o.lines.length
+      ? '<ul class="olist">' + o.lines.map((l) => "<li>" + esc(l.name) + " · Talla " + esc(l.size) + (l.color ? " · " + esc(l.color) : "") + " · " + l.qty + " × " + money(l.price) + "</li>").join("") + "</ul>"
+      : "<small>" + o.items + " piezas (pedido anterior sin detalle)</small>";
+    return '<div class="ar ord"><div class="nmx"><b>' + (o.number ? esc(o.number) : "Pedido sin número") + "</b><small>" + fmtDate(o.createdAt) + "</small></div>" +
+      "<div><b>" + esc(c.name) + "</b><br><small>" + esc(c.email) + (c.phone ? " · " + esc(c.phone) : "") + "</small></div>" + prendas +
+      '<div class="otot"><b>' + money(o.total) + "</b><small>" + o.items + (o.items === 1 ? " pieza" : " piezas") + "</small></div></div>";
+  }).join("");
+}
+
+async function loadOrders() {
+  state.AE.orders = null;
+  admR();
+  try { state.AE.orders = await fetchOrders(); admR(); }
+  catch (e) { if (e.code !== 401) toast(e.message); }
+}
+
 function formH() {
   const AE = state.AE;
   const f = AE.f || (AE.f = { name: "", cat: CATS[0], color: COLORS[0][0], price: "", old: "", desc: "", img: "", imgs: [], active: true, sizes: ["S", "M", "L"], stock: {} });
@@ -117,12 +140,12 @@ function formH() {
     SIZES.map((s) => '<label class="sz"><input type="checkbox" data-fz="' + s + '"' + (f.sizes.indexOf(s) > -1 ? " checked" : "") + "> " + s +
       '<input type="number" min="0" placeholder="0" data-fq="' + s + '" value="' + (f.stock[s] || "") + '"></label>').join("") + "</div></div>" +
     '<div><b>Imagen</b><div class="up">' + (f.img ? '<img alt="" src="' + esc(f.img) + '">' : "") +
-    '<input type="file" accept="image/*" id="ffile"><input id="furl" placeholder="o escribe la ruta/URL (ej. /img/foto.jpg)" value="' + esc((f.img || "").indexOf("data:") === 0 ? "" : f.img || "") + '">' +
+    '<input type="file" accept="image/*" id="ffile" aria-label="Elegir la foto principal"><input id="furl" aria-label="Ruta o dirección de la foto" placeholder="o escribe la ruta/URL (ej. /img/foto.jpg)" value="' + esc((f.img || "").indexOf("data:") === 0 ? "" : f.img || "") + '">' +
     (f.img ? '<button class="reset" id="fimg0" type="button">Quitar imagen</button>' : "") + "</div></div>" +
     '<div><b>Fotos adicionales</b> <small>(' + f.imgs.length + " de " + MAX_EXTRA + ')</small><div class="gx">' +
     f.imgs.map((u, i) => '<div class="gi"><img alt="" src="' + esc(u) + '"><button type="button" class="gdel" data-rmi="' + i +
       '" aria-label="Quitar foto ' + (i + 1) + '">×</button></div>').join("") + "</div>" +
-    (f.imgs.length < MAX_EXTRA ? '<input type="file" accept="image/*" id="ffiles" multiple>' : "") + "</div>" +
+    (f.imgs.length < MAX_EXTRA ? '<input type="file" accept="image/*" id="ffiles" multiple aria-label="Agregar fotos adicionales">' : "") + "</div>" +
     '<label class="ck"><input type="checkbox" id="fact"' + (f.active !== false ? " checked" : "") + "> Visible en el catálogo</label>" +
     '<button class="wa" id="fsave">' + (f.id ? "Guardar cambios" : "Agregar producto") + "</button>" +
     (f.id ? "" : '<button class="reset" id="fmore">Guardar y agregar otra</button>') +
@@ -132,20 +155,21 @@ function formH() {
 export function admR() {
   const AE = state.AE, { P, dirty } = state, sc = $("admin").scrollTop;
   let u = 0, val = 0, low = 0, out = 0;
-  P.forEach((p) => { const t = units(p); u += t; val += t * p.price; if (!t) out++; else if (t <= 5) low++; });
+  P.forEach((p) => { const t = units(p); u += t; val += t * p.price; if (!t) out++; else if (t < CFG.low) low++; });
   $("admin").innerHTML =
     '<div class="ah"><b>Panel de administración</b><span style="display:flex;gap:8px"><button class="chip' + (dirty ? " on" : "") + '" id="apub">' +
     (dirty ? "Publicar cambios" : "Sin cambios") + '</button><button class="chip" id="acl">Ver tienda</button><button class="ib" id="aout" aria-label="Cerrar sesión" title="Cerrar sesión"></button><span class="uacc"><span class="uname">' + esc(shortName(state.USER && state.USER.name) || "Administrador") + '</span><span class="avatar" aria-hidden="true"><b>' + esc((shortName(state.USER && state.USER.name) || "A")[0]) + '</b></span></span></span></div><div class="ab">' +
-    '<div class="kp"><div><b>' + P.length + "</b>Productos</div><div><b>" + u + "</b>Unidades</div><div><b>" + low + "</b>Stock bajo (≤5)</div><div><b>" + out +
+    '<div class="kp"><div><b>' + P.length + "</b>Productos</div><div><b>" + u + "</b>Unidades</div><div><b>" + low + "</b>Stock bajo (menos de " + CFG.low + ")</div><div><b>" + out +
     "</b>Agotados</div><div><b>" + money(val) + "</b>Valor del inventario</div></div>" +
     '<div class="tabs"><button class="chip' + (AE.tab === "inv" ? " on" : "") + '" data-at="inv">Inventario</button><button class="chip' + (AE.tab === "new" ? " on" : "") +
     '" data-at="new">' + (AE.f && AE.f.id ? "Editar prenda" : "Nueva prenda") + '</button><button class="chip' + (AE.tab === "cus" ? " on" : "") +
-    '" data-at="cus">Clientes' + (AE.customers ? " (" + AE.customers.length + ")" : "") + "</button></div>" +
+    '" data-at="cus">Clientes' + (AE.customers ? " (" + AE.customers.length + ")" : "") + '</button><button class="chip' + (AE.tab === "ord" ? " on" : "") +
+    '" data-at="ord">Pedidos' + (AE.orders ? " (" + AE.orders.length + ")" : "") + "</button></div>" +
     (AE.tab === "inv"
       ? '<div class="tb"><input class="asq" id="asq" type="search" placeholder="Buscar en el inventario…" value="' + esc(AE.q) +
         '"><button class="addb" id="addn">' + ic(IC.plus) + "<span>Agregar prenda nueva</span></button></div>" +
         '<div id="atb">' + rowsH() + "</div>"
-      : AE.tab === "cus" ? customersH() : formH()) + "</div>";
+      : AE.tab === "cus" ? customersH() : AE.tab === "ord" ? ordersH() : formH()) + "</div>";
   $("admin").scrollTop = sc;
 }
 
@@ -189,6 +213,11 @@ function saveF(more) {
 export function initAdmin() {
   const adm = $("admin");
 
+  // Cambios sin publicar: el navegador pregunta antes de cerrar o recargar la página
+  addEventListener("beforeunload", (e) => {
+    if (state.dirty) { e.preventDefault(); e.returnValue = ""; }
+  });
+
   adm.onclick = (e) => {
     const t = e.target, d = t.dataset || {}, AE = state.AE;
     if (t.id === "acl") location.hash = "";
@@ -198,7 +227,7 @@ export function initAdmin() {
       else confirmSession("¿Seguro que quieres salir de la sesión?").then((ok) => { if (ok) admOut(); });
     }
     else if (t.id === "apub") { if (state.dirty) pub(); }
-    else if (d.at) { if (AE.tab === "new") readF(); AE.tab = d.at; admR(); if (d.at === "cus") loadCustomers(); }
+    else if (d.at) { if (AE.tab === "new") readF(); AE.tab = d.at; admR(); if (d.at === "cus") loadCustomers(); if (d.at === "ord") loadOrders(); }
     else if (d.ed) { AE.f = JSON.parse(JSON.stringify(pid(+d.ed))); AE.tab = "new"; admR(); }
     else if (d.tg) { const p = pid(+d.tg); p.active = p.active === false; mark(); admR(); }
     else if (d.dl) {

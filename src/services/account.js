@@ -41,8 +41,33 @@ async function addEvent(req, res, ctx) {
   const d = b.detail || {};
   const items = Number(d.items), total = Number(d.total);
   if (!isInt(items) || items < 0 || items > 999 || !Number.isFinite(total) || total < 0 || total > 1e9) throw fail(400, "Datos inválidos");
-  logActivity(ctx.user.id, "order", { items, total });
+  // Número de pedido (lo genera la tienda: NM-AAMMDD-XXXX) y detalle de las prendas, para el historial del panel
+  const detail = { items, total };
+  if (/^NM-\d{6}-[A-Z0-9]{4}$/.test(String(d.number || ""))) detail.number = d.number;
+  if (Array.isArray(d.lines) && d.lines.length <= 100) {
+    detail.lines = d.lines.map((l) => ({
+      id: Number(l && l.id) || 0,
+      name: String((l && l.name) || "").slice(0, 80),
+      size: String((l && l.size) || "").slice(0, 12),
+      color: String((l && l.color) || "").slice(0, 30),
+      qty: Math.min(Math.max(Number(l && l.qty) || 1, 1), 99),
+      price: Math.min(Math.max(Number(l && l.price) || 0, 0), 1e9),
+    }));
+  }
+  logActivity(ctx.user.id, "order", detail);
   sendJson(res, 201, { ok: true });
+}
+
+// GET /api/admin/orders  — últimos pedidos enviados por WhatsApp (solo admin)
+function orders(req, res) {
+  sendJson(res, 200, q.orders.all().map((o) => {
+    let d = {};
+    try { d = JSON.parse(o.detail || "{}"); } catch (e) { /* detalle viejo o dañado */ }
+    return {
+      id: o.id, number: d.number || "", createdAt: o.created_at, items: d.items || 0, total: d.total || 0, lines: d.lines || [],
+      customer: { id: o.user_id, name: o.name || "(cuenta eliminada)", email: o.email || "", phone: o.phone || "" },
+    };
+  }));
 }
 
 // GET /api/admin/customers
@@ -53,4 +78,4 @@ function customers(req, res) {
   })));
 }
 
-module.exports = { getState, saveState, addEvent, customers };
+module.exports = { getState, saveState, addEvent, customers, orders };

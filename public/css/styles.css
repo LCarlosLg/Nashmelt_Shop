@@ -15,7 +15,7 @@
   --surface:#fff;      /* header, paneles, modales */
   --soft:#fdf0f3;      /* campos y botones suaves (buscador, iconos) */
   --text:#231f20;      /* texto principal */
-  --muted:#7b6f75;     /* texto secundario */
+  --muted:#675b61;     /* texto secundario */
   --line:#f2e3e8;      /* separadores */
   --brand:#c4416c;     /* rosa profundo: acciones, precios, badges */
   --on-brand:#fff;     /* texto sobre --brand */
@@ -198,7 +198,7 @@ footer{margin-top:28px;padding:40px 16px calc(28px + env(safe-area-inset-bottom,
 .q{display:inline-flex;align-items:center;gap:8px;margin-top:4px}
 .q button{width:28px;height:28px;border-radius:50%;background:var(--soft)}
 
-.wa{background:var(--ok);color:#fff;font-weight:700;padding:14px;border-radius:14px;font-size:16px}
+.wa{background:var(--ok);color:#06280f;font-weight:700;padding:14px;border-radius:14px;font-size:16px}
 .wa:disabled{opacity:.4}
 .reset{width:100%;padding:10px;border-radius:999px;border:1px solid var(--line)}
 
@@ -304,3 +304,14 @@ footer{margin-top:28px;padding:40px 16px calc(28px + env(safe-area-inset-bottom,
 .ah b{font:700 22px/1 "Cormorant Garamond",Georgia,serif}
 
 .rt.low{color:var(--brand);font-weight:700}
+
+/* Barra superior del modal de producto: compartir y cerrar */
+.mtop{display:flex;justify-content:flex-end;gap:6px}
+.mtop button{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.mtop #msh{color:var(--muted)}.mtop #msh:hover{color:var(--brand)}
+
+/* Accesibilidad: enlace "Saltar al catálogo", foco visible y respeto a "reducir movimiento" */
+.skip{position:fixed;left:12px;top:-60px;z-index:400;padding:10px 16px;border-radius:12px;background:var(--text);color:var(--bg);font-weight:700;transition:top .15s}
+.skip:focus{top:10px}
+#catalogo:focus{outline:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
